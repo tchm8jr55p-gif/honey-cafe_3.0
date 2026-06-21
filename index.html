@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ちゅとひなたんの”はに～カフェ” 注文サイト</title>
+    <style>
+        body {
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+            background-color: #fcf8f2;
+            color: #4a3728;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+        h1 {
+            text-align: center;
+            font-size: 24px;
+            color: #8b5a2b;
+            border-bottom: 2px dashed #d1b89d;
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+        }
+        /* 看板画像のスタイル */
+        .cafe-banner {
+            width: 100%;
+            max-height: 250px;
+            object-fit: cover;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+        }
+        /* カウンター表示エリアのスタイル */
+        .counter-box {
+            background-color: #f5edd6;
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 20px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            font-size: 13px;
+            border: 1px solid #d1b89d;
+        }
+        .counter-item {
+            background: white;
+            padding: 8px;
+            border-radius: 6px;
+            text-align: center;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .counter-value {
+            font-size: 18px;
+            font-weight: bold;
+            color: #8b5a2b;
+            margin-top: 3px;
+        }
+        .category-title {
+            font-size: 16px;
+            margin-top: 25px;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #8b5a2b;
+            border-left: 4px solid #8b5a2b;
+            padding-left: 8px;
+        }
+        .section-title {
+            font-size: 16px;
+            margin-top: 20px;
+            font-weight: bold;
+        }
+        input[type="text"], select {
+            width: 100%;
+            padding: 10px;
+            margin-top: 5px;
+            box-sizing: border-box;
+            border: 1px solid #d1b89d;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+        .menu-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 5px;
+        }
+        .menu-item {
+            border: 1px solid #e6dec9;
+            border-radius: 10px;
+            padding: 10px 8px;
+            text-align: center;
+            background: #fffdf9;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+        }
+        .menu-item:hover {
+            background: #f5edd6;
+        }
+        .menu-item.selected {
+            border-color: #8b5a2b;
+            background: #f5edd6;
+            font-weight: bold;
+            box-shadow: 0 0 0 2px #8b5a2b;
+        }
+        .menu-icon {
+            font-size: 26px;
+            margin-bottom: 3px;
+        }
+        .menu-name {
+            font-size: 14px;
+            line-height: 1.2;
+        }
+        /* それぞれのメニューの注文数カウンター用スタイル */
+        .item-count {
+            display: inline-block;
+            margin-top: 4px;
+            font-size: 11px;
+            color: #a08060;
+            background: #fcf8f2;
+            padding: 2px 6px;
+            border-radius: 10px;
+            border: 1px solid #f0e6cf;
+        }
+        .btn-submit {
+            display: block;
+            width: 100%;
+            background-color: #8b5a2b;
+            color: white;
+            border: none;
+            padding: 15px;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 8px;
+            margin-top: 30px;
+            cursor: pointer;
+            box-shadow: 0 4px rgba(0,0,0,0.1);
+        }
+        .btn-submit:active {
+            transform: translateY(2px);
+            box-shadow: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1> はに～カフェ 注文サイト </h1>
+    
+    <img src="image_68a247.jpg" alt="はに～カフェ看板" class="cafe-banner" onerror="this.style.display='none';">
+    
+    <div class="counter-box">
+        <div class="counter-item">🏠 本日のアクセス<div class="counter-value" id="today-views">0</div></div>
+        <div class="counter-item">✨ 累計アクセス<div class="counter-value" id="total-views">0</div></div>
+        <div class="counter-item">🛎️ 本日の注文数<div class="counter-value" id="today-orders">0</div></div>
+        <div class="counter-item">🎉 累計注文数<div class="counter-value" id="total-orders">0</div></div>
+    </div>
+    
+    <div class="section-title">お名前/宅配場所</div>
+    <input type="text" id="customer-name" placeholder="例：とー、山本家のリビング">
+
+    <div class="section-title" style="margin-top:25px; margin-bottom: 0;">メニューを選んでね（複数えらべるよ！）</div>
+
+    <div class="category-title">☕ カフェ</div>
+    <div class="menu-grid">
+        <div class="menu-item" data-category="cafe" data-id="cafeore" onclick="selectMenu(this, 'カフェオレ')">
+            <div class="menu-icon">🥛🤎</div><div class="menu-name">カフェオレ</div>
+            <div class="item-count">注文: <span id="count-cafeore">0</span>回</div>
+        </div>
+        <div class="menu-item" data-category="cafe" data-id="cafelatte" onclick="selectMenu(this, 'カフェラテ')">
+            <div class="menu-icon">☕️</div><div class="menu-name">カフェラテ</div>
+            <div class="item-count">注文: <span id="count-cafelatte">0</span>回</div>
+        </div>
+        <div class="menu-item" data-category="cafe" data-id="whitemoca" onclick="selectMenu(this, 'ホワイトモカ')">
+            <div class="menu-icon">⛄</div><div class="menu-name">ホワイトモカ</div>
+            <div class="item-count">注文: <span id="count-whitemoca">0</span>回</div>
+        </div>
+        <div class="menu-item" data-category="cafe" data-id="hazelnut" onclick="selectMenu(this, 'ヘーゼルナッツマキアート')">
+            <div class="menu-icon">🌰</div><div class="menu-name">ヘーゼルナッツマキアート</div>
+            <div class="item-count">注文: <span id="count-hazelnut">0</span>回</div>
+        </div>
+        <div class="menu-item" data-category="cafe" data-id="milktea" onclick="selectMenu(this, 'ミルクティー')">
+            <div class="menu-icon">🫖</div><div class="menu-name">ミルクティー</div>
+            <div class="item-count">注文: <span id="count-milktea">0</span>回</div>
+        </div>
+        <div class="menu-item" data-category="cafe" data-id="caramel" onclick="selectMenu(this, 'キャラメルマキアート')">
+            <div class="menu-icon">🍯</div><div class="menu-name">キャラメルマキアート</div>
+            <div class="item-count">注文: <span id="count-caramel">0</span>回</div>
+        </div>
+        <div class="menu-item" data-category="cafe" data-id="kitkat" onclick="selectMenu(this, 'キットカット')">
+            <div class="menu-icon">🍫</div><div class="menu-name">キットカット</div>
+            <div class="item-count">注文: <span id="count-kitkat">0</span>回</div>
+        </div>
+    </div>
+
+    <div class="category-title">🧃 ソフトドリンク</div>
+    <div class="menu-grid">
+        <div class="menu-item" data-category="drink" data-id="apple" onclick="selectMenu(this, 'アップルジュース')">
+            <div class="menu-icon">🍎</div><div class="menu-name">アップルジュース</div>
+            <div class="item-count">注文: <span id="count-apple">0</span>回</div>
+        </div>
+        <div class="menu-item" data-category="drink" data-id="orange" onclick="selectMenu(this, 'オレンジジュース')">
+            <div class="menu-icon">🧃</div><div class="menu-name">オレンジジュース</div>
+            <div class="item-count">注文: <span id="count-orange">0</span>回</div>
+        </div>
+        <div class="menu-item" data-category="drink" data-id="cola" onclick="selectMenu(this, 'コカ・コーラ')">
+            <div class="menu-icon">🥤</div><div class="menu-name">コカ・コーラ</div>
+            <div class="item-count">注文: <span id="count-cola">0</span>回</div>
+        </div>
+    </div>
+
+    <div class="category-title">🍪 お菓子</div>
+    <div class="menu-grid">
+        <div class="menu-item" data-category="snack" data-id="iroiro" onclick="selectMenu(this, 'いろいろ')">
+            <div class="menu-icon">🥳</div><div class="menu-name">いろいろ</div>
+            <div class="item-count">注文: <span id="count-iroiro">0</span>回</div>
+        </div>
+    </div>
+
+    <button class="btn-submit" onclick="sendOrder()">注文を確定する</button>
+</div>
+
+<script>
+    // 選択されたメニューを管理
+    let selectedItems = { cafe: "", drink: "", snack: "" };
+    // 選択されたメニューのIDを一時保存
+    let selectedIds = { cafe: "", drink: "", snack: "" };
+    
+    // 全メニューのID一覧（LocalStorageでの数え上げ用）
+    const menuIds = ['cafeore', 'cafelatte', 'whitemoca', 'hazelnut', 'milktea', 'caramel', 'kitkat', 'apple', 'orange', 'cola', 'iroiro'];
+
+    function getTodayString() {
+        const today = new Date();
+        return `${today.getFullYear()}-${today.getMonth() + 1}-${today.getDate()}`;
+    }
+
+    // ーーー カウンターの初期化と表示 ーーー
+    const todayStr = getTodayString();
+    
+    if (localStorage.getItem('last_visit_date') !== todayStr) {
+        localStorage.setItem('last_visit_date', todayStr);
+        localStorage.setItem('today_views', '0');
+        localStorage.setItem('today_orders', '0');
+    }
+
+    let todayViews = parseInt(localStorage.getItem('today_views') || '0') + 1;
+    let totalViews = parseInt(localStorage.getItem('total_views') || '0') + 1;
+    localStorage.setItem('today_views', todayViews);
+    localStorage.setItem('total_views', totalViews);
+
+    document.getElementById('today-views').innerText = todayViews;
+    document.getElementById('total-views').innerText = totalViews;
+    document.getElementById('today-orders').innerText = localStorage.getItem('today_orders') || '0';
+    document.getElementById('total-orders').innerText = localStorage.getItem('total_orders') || '0';
+
+    // 🌟 ページを開いたときに、各メニューのこれまでの注文数を表示する
+    menuIds.forEach(id => {
+        const count = localStorage.getItem('item_count_' + id) || '0';
+        document.getElementById('count-' + id).innerText = count;
+    });
+
+    // ーーー メニュー選択の処理 ーーー
+    function selectMenu(element, itemName) {
+        const category = element.getAttribute('data-category');
+        const id = element.getAttribute('data-id');
+
+        if (element.classList.contains('selected')) {
+            element.classList.remove('selected');
+            selectedItems[category] = "";
+            selectedIds[category] = "";
+            return;
+        }
+
+        const categoryItems = document.querySelectorAll(`.menu-item[data-category="${category}"]`);
+        categoryItems.forEach(item => item.classList.remove('selected'));
+        
+        element.classList.add('selected');
+        selectedItems[category] = itemName;
+        selectedIds[category] = id;
+    }
+
+    // ーーー 注文送信の処理 ーーー
+    function sendOrder() {
+        const name = document.getElementById('customer-name').value;
+        if (!name) {
+            alert('お名前を入力してください！');
+            return;
+        }
+
+        let finalOrderList = [];
+        let activeIds = [];
+        for (let key in selectedItems) {
+            if (selectedItems[key] !== "") {
+                finalOrderList.push(selectedItems[key]);
+                activeIds.push(selectedIds[key]);
+            }
+        }
+
+        if (finalOrderList.length === 0) {
+            alert('メニューをどれか一つ以上選んでください！');
+            return;
+        }
+
+        const orderSummary = finalOrderList.join('、');
+
+        // 全体の注文数をカウントアップ
+        let todayOrders = parseInt(localStorage.getItem('today_orders') || '0') + 1;
+        let totalOrders = parseInt(localStorage.getItem('total_orders') || '0') + 1;
+        localStorage.setItem('today_orders', todayOrders);
+        localStorage.setItem('total_orders', totalOrders);
+        document.getElementById('today-orders').innerText = todayOrders;
+        document.getElementById('total-orders').innerText = totalOrders;
+
+        // 🌟 選ばれた個別のメニューの注文数をそれぞれカウントアップ
+        activeIds.forEach(id => {
+            let currentCount = parseInt(localStorage.getItem('item_count_' + id) || '0') + 1;
+            localStorage.setItem('item_count_' + id, currentCount);
+            // 画面の数字も書き換える
+            document.getElementById('count-' + id).innerText = currentCount;
+        });
+
+        // 注文テキストの作成とLINE連携
+        const orderText = `【おうちカフェ注文】\nお名前: ${name}\n注文: ${orderSummary}`;
+        const lineUrl = `https://line.me/R/share?text=${encodeURIComponent(orderText)}`;
+        
+        window.location.href = lineUrl;
+    }
+</script>
+
+</body>
+</html>
